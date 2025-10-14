@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Terra Genesis Platform
 
 A Python platform integrating geospatial data pipelines (Google Cloud Storage, Google Earth Engine, Sentinel Hub), PostGIS storage, an MQTT listener for LoRaWAN sensor data, a simple TensorFlow model, and a Flask API for soil health scoring.
@@ -56,3 +57,6 @@ Important env vars (see .env.template):
 ## Notes
 - Keep secrets in environment variables. Do not print them or commit them.
 - The MQTT client runs a blocking loop; run it as a separate process if needed.
+=======
+# land_degradation_platform
+>>>>>>> origin/main
