@@ -1,0 +1,11 @@
+google-cloud-storage
+earthengine-api
+psycopg2-binary
+sentinelhub
+tensorflow
+paho-mqtt
+Flask
+python-dotenv
+pytest
+black
+ruff

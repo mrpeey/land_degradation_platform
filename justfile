@@ -1,0 +1,38 @@
+# Common tasks for Terra Genesis Platform
+
+setup:
+    # Install dependencies into the current Python environment
+    python -m pip install -r requirements.txt
+
+api:
+    # Run the Flask API
+    python -m src.terra_genesis.api
+
+train:
+    # Train and save the Keras model
+    python scripts/train_model.py
+
+fetch-model:
+    # Download model from GCS to MODEL_PATH (or models/model.keras)
+    python scripts/fetch_model.py
+
+test:
+    # Run all tests
+    pytest -q
+
+# Run tests for a specific file: just test-file tests/test_api.py
+test-file file:
+    pytest {{file}} -q
+
+lint:
+    # Lint and check formatting
+    ruff check .
+    black --check .
+
+format:
+    # Apply formatting
+    black .
+
+validate-env:
+    # Validate required environment variables
+    python scripts/validate_env.py
