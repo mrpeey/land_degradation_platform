@@ -40,3 +40,10 @@ check_untyped_defs = true
 warn_return_any = true
 no_implicit_optional = true
 disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["src.terra_genesis.api"]
+check_untyped_defs = true
+warn_return_any = true
+no_implicit_optional = true
+disallow_untyped_defs = true

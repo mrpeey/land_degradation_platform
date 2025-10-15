@@ -1,8 +1,9 @@
 import os
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request
+from flask.typing import ResponseReturnValue
 
 # Try to import Keras loader; if unavailable, allow fallback to dummy model
 try:  # pragma: no cover
@@ -24,9 +25,9 @@ load_dotenv(override=False)
 app = Flask(__name__)
 
 # Load a saved model if available; otherwise fall back to training a dummy model
-_MODEL_PATH = os.getenv("MODEL_PATH", os.path.join("models", "model.keras"))
-_GCS_BUCKET = os.getenv("MODEL_GCS_BUCKET")
-_GCS_BLOB = os.getenv("MODEL_GCS_BLOB")
+_MODEL_PATH: str = os.getenv("MODEL_PATH", os.path.join("models", "model.keras"))
+_GCS_BUCKET: Optional[str] = os.getenv("MODEL_GCS_BUCKET")
+_GCS_BLOB: Optional[str] = os.getenv("MODEL_GCS_BLOB")
 
 # If configured, download from GCS to local cache path when file is missing
 if _GCS_BUCKET and _GCS_BLOB and not os.path.exists(_MODEL_PATH) and download_from_gcs is not None:
@@ -36,6 +37,7 @@ if _GCS_BUCKET and _GCS_BLOB and not os.path.exists(_MODEL_PATH) and download_fr
         # Proceed without failing hard; we'll fall back to training
         pass
 
+MODEL: Any
 if os.path.exists(_MODEL_PATH) and keras_load_model is not None:
     try:
         MODEL = keras_load_model(_MODEL_PATH)
@@ -46,7 +48,7 @@ else:
 
 
 @app.route("/api/soil-health", methods=["POST"])
-def soil_health():
+def soil_health() -> ResponseReturnValue:
     try:
         data: Dict[str, Any] = request.get_json(force=True)
     except Exception:
@@ -66,7 +68,7 @@ def soil_health():
     return jsonify({"soil_health_score": score})
 
 
-def main():
+def main() -> None:
     host = os.getenv("FLASK_HOST", "0.0.0.0")
     port = int(os.getenv("FLASK_PORT", 5000))
     app.run(host=host, port=port)
