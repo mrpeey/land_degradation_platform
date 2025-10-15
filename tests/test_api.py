@@ -39,3 +39,12 @@ def test_soil_health_non_numeric_returns_400():
         assert resp.status_code == 400
         data = resp.get_json()
         assert "error" in data
+
+
+def test_health_ok():
+    with app.test_client() as client:
+        resp = client.get("/health")
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert data.get("status") == "ok"
+        assert "model_source" in data

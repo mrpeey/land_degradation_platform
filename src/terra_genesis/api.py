@@ -1,3 +1,4 @@
+import hashlib
 import os
 from typing import Any, Dict, Optional
 
@@ -33,6 +34,9 @@ _FALLBACK_WEIGHTS_PATH: str = os.getenv(
 )
 _FALLBACK_GCS_BLOB: Optional[str] = os.getenv("MODEL_FALLBACK_GCS_BLOB")
 
+_EXPECTED_MODEL_SHA256: Optional[str] = os.getenv("MODEL_SHA256")
+_EXPECTED_FALLBACK_SHA256: Optional[str] = os.getenv("MODEL_FALLBACK_SHA256")
+
 # If configured, download from GCS to local cache path when file is missing
 if _GCS_BUCKET and _GCS_BLOB and not os.path.exists(_MODEL_PATH) and download_from_gcs is not None:
     try:
@@ -53,22 +57,54 @@ if (
     except Exception:
         pass
 
+
+def _sha256_file(path: str) -> Optional[str]:
+    try:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(8192), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    except Exception:
+        return None
+
+
+# Validate checksums if provided
+model_ok = os.path.exists(_MODEL_PATH)
+if model_ok and _EXPECTED_MODEL_SHA256:
+    digest = _sha256_file(_MODEL_PATH)
+    model_ok = digest == _EXPECTED_MODEL_SHA256
+
+fallback_ok = os.path.exists(_FALLBACK_WEIGHTS_PATH)
+if fallback_ok and _EXPECTED_FALLBACK_SHA256:
+    digest_fb = _sha256_file(_FALLBACK_WEIGHTS_PATH)
+    fallback_ok = digest_fb == _EXPECTED_FALLBACK_SHA256
+
 MODEL: Any
-if os.path.exists(_MODEL_PATH) and keras_load_model is not None:
+MODEL_SOURCE: str
+if model_ok and keras_load_model is not None:
     try:
         MODEL = keras_load_model(_MODEL_PATH)
+        MODEL_SOURCE = "keras"
     except Exception:
-        # Fall back to SimpleModel weights if available
-        if os.path.exists(_FALLBACK_WEIGHTS_PATH):
+        if fallback_ok:
             MODEL = load_simple_model_from_weights(_FALLBACK_WEIGHTS_PATH)
+            MODEL_SOURCE = "simple_weights"
         else:
             MODEL = train_dummy_model()
+            MODEL_SOURCE = "dummy_trained"
 else:
-    # If no Keras model is available, try fallback weights, then train
-    if os.path.exists(_FALLBACK_WEIGHTS_PATH):
+    if fallback_ok:
         MODEL = load_simple_model_from_weights(_FALLBACK_WEIGHTS_PATH)
+        MODEL_SOURCE = "simple_weights"
     else:
         MODEL = train_dummy_model()
+        MODEL_SOURCE = "dummy_trained"
+
+
+@app.route("/health", methods=["GET"])
+def health() -> ResponseReturnValue:
+    return jsonify({"status": "ok", "model_source": MODEL_SOURCE})
 
 
 @app.route("/api/soil-health", methods=["POST"])

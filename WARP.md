@@ -163,6 +163,16 @@ docker build -t terra-genesis-api:local .
 docker run --rm -p 5000:5000 --env-file .env terra-genesis-api:local
 ```
 
+Health endpoint
+- API exposes GET /health, returning JSON: { "status": "ok", "model_source": "keras|simple_weights|dummy_trained" }.
+
+Model artifact verification (optional)
+- To verify downloads/loads, set:
+  - MODEL_SHA256 for the Keras model at MODEL_PATH
+  - MODEL_FALLBACK_SHA256 for the fallback weights at FALLBACK_WEIGHTS_PATH
+- On mismatch, the file is ignored and the API falls back to other sources.
+- For GCS sources, you can also set MODEL_FALLBACK_GCS_BLOB (with MODEL_GCS_BUCKET) to pull fallback weights.
+
 CI notes
 - The GitHub Actions workflow runs on Windows, Ubuntu, and macOS. It caches pip, runs ruff, black --check, pre-commit (official action), mypy, and pytest.
 
