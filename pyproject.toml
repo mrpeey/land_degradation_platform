@@ -19,3 +19,17 @@ indent-style = "space"
 [tool.pytest.ini_options]
 addopts = "-q"
 testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = false
+warn_return_any = false
+warn_redundant_casts = false
+warn_no_return = false
+no_implicit_optional = false
+check_untyped_defs = false
+disallow_untyped_defs = false
+exclude = [
+  "tests/",
+]

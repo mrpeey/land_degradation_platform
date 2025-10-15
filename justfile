@@ -36,3 +36,15 @@ format:
 validate-env:
     # Validate required environment variables
     python scripts/validate_env.py
+
+pre-commit-install:
+    # Install git hook
+    pre-commit install
+
+pre-commit-run:
+    # Run hooks against all files
+    pre-commit run --all-files
+
+typecheck:
+    # Static type checks
+    mypy src

@@ -129,6 +129,9 @@ just test-file tests/test_api.py
 just lint
 just format
 just validate-env
+just pre-commit-install
+just pre-commit-run
+just typecheck
 ```
 
 Environment and secrets

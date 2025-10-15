@@ -9,3 +9,5 @@ python-dotenv
 pytest
 black
 ruff
+pre-commit
+mypy
