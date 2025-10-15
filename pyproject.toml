@@ -4,11 +4,13 @@ target-version = ["py39", "py310", "py311"]
 
 [tool.ruff]
 line-length = 100
+
+target-version = "py39"
+
+[tool.ruff.lint]
 # Common rules; keep it light for now
 select = ["E", "F", "I"]
 ignore = []
-
-target-version = "py39"
 
 [tool.ruff.format]
 quote-style = "double"

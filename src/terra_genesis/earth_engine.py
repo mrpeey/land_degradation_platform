@@ -9,7 +9,9 @@ def initialize():
     try:
         ee.Initialize()
     except Exception as e:
-        raise RuntimeError("Earth Engine initialization failed. Ensure authentication is complete.") from e
+        raise RuntimeError(
+            "Earth Engine initialization failed. Ensure authentication is complete."
+        ) from e
 
 
 def get_ndvi_image(aoi: ee.Geometry) -> ee.Image:

@@ -1,5 +1,12 @@
 import os
-from sentinelhub import SHConfig, SentinelHubRequest, DataCollection, BBox, MimeType
+
+from sentinelhub import (
+    BBox,
+    DataCollection,
+    MimeType,
+    SentinelHubRequest,
+    SHConfig,
+)
 
 
 def _config_from_env() -> SHConfig:
@@ -16,7 +23,7 @@ def request_sentinel2_rgb(data_folder: str, bbox_coords: tuple, size=(512, 512))
     bbox = BBox(tuple(bbox_coords), crs="EPSG:4326")
     request = SentinelHubRequest(
         data_folder=data_folder,
-        evalscript='//VERSION=3\nreturn [B08, B04, B03];',
+        evalscript="//VERSION=3\nreturn [B08, B04, B03];",
         input_data=[SentinelHubRequest.input_data(DataCollection.SENTINEL2_L2A)],
         responses=[SentinelHubRequest.output_response("default", MimeType.TIFF)],
         bbox=bbox,

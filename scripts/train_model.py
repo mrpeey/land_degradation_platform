@@ -1,4 +1,5 @@
 import os
+
 import numpy as np
 
 from src.terra_genesis.model import build_model
@@ -22,6 +23,7 @@ def main():
         weights = getattr(model, "weights_", None)
         if weights is not None:
             import numpy as _np
+
             _np.savez("models/model_fallback_weights.npz", weights=weights)
             print("Saved fallback model weights to models/model_fallback_weights.npz")
         else:

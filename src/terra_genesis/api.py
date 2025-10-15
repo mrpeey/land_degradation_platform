@@ -2,7 +2,7 @@ import os
 from typing import Any, Dict
 
 from dotenv import load_dotenv
-from flask import Flask, request, jsonify
+from flask import Flask, jsonify, request
 
 # Try to import Keras loader; if unavailable, allow fallback to dummy model
 try:  # pragma: no cover
@@ -10,13 +10,13 @@ try:  # pragma: no cover
 except Exception:  # pragma: no cover
     keras_load_model = None  # type: ignore
 
+from .model import predict_soil_health, train_dummy_model
+
 # Optional import: GCS helper may be unavailable in minimal envs
 try:  # pragma: no cover
     from .gcs import download_from_gcs  # type: ignore
 except Exception:  # pragma: no cover
     download_from_gcs = None  # type: ignore
-
-from .model import train_dummy_model, predict_soil_health
 
 # Load local .env if present (optional)
 load_dotenv(override=False)

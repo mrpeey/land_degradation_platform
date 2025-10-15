@@ -1,5 +1,5 @@
 import os
-import json
+
 import paho.mqtt.client as mqtt
 
 BROKER = os.getenv("MQTT_BROKER", "localhost")
@@ -17,7 +17,6 @@ def on_message(client, userdata, msg):
         payload = msg.payload.decode()
         print(f"Received message from {msg.topic}: {payload}")
         # If payload is JSON, you can parse and handle it
-        data = json.loads(payload)
         # TODO: push to DB or inference pipeline
     except Exception as e:
         print(f"Error processing message: {e}")

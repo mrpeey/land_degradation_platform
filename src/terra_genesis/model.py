@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from typing import List, Any
+from typing import Any, List
 
 import numpy as np
 
@@ -9,8 +9,9 @@ import numpy as np
 # where TF wheels are unavailable (e.g., newer Python versions).
 try:  # pragma: no cover - import-time capability detection
     import tensorflow as tf  # type: ignore
-    from tensorflow.keras.models import Sequential  # type: ignore
     from tensorflow.keras.layers import Dense  # type: ignore
+    from tensorflow.keras.models import Sequential  # type: ignore
+
     TF_AVAILABLE = True
 except Exception:  # pragma: no cover
     tf = None  # type: ignore
@@ -32,7 +33,14 @@ class SimpleModel:
         self.input_dim = input_dim
         self.weights_: np.ndarray | None = None
 
-    def fit(self, X: np.ndarray, y: np.ndarray, epochs: int = 1, verbose: int = 0, **_: Any) -> None:
+    def fit(
+        self,
+        X: np.ndarray,
+        y: np.ndarray,
+        epochs: int = 1,
+        verbose: int = 0,
+        **_: Any,
+    ) -> None:
         X = np.asarray(X, dtype=np.float32)
         y = np.asarray(y, dtype=np.float32).reshape(-1, 1)
         # Add bias term
@@ -56,11 +64,13 @@ class SimpleModel:
 
 def build_model(input_dim: int = DEFAULT_INPUT_DIM) -> Any:
     if TF_AVAILABLE:
-        model = Sequential([
-            Dense(16, activation="relu", input_shape=(input_dim,)),
-            Dense(8, activation="relu"),
-            Dense(1, activation="sigmoid"),
-        ])
+        model = Sequential(
+            [
+                Dense(16, activation="relu", input_shape=(input_dim,)),
+                Dense(8, activation="relu"),
+                Dense(1, activation="sigmoid"),
+            ]
+        )
         model.compile(optimizer="adam", loss="mse")
         return model
     else:  # fallback
