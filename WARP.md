@@ -149,7 +149,12 @@ make typecheck
 ```
 
 CI notes
-- The GitHub Actions workflow runs on Windows, Ubuntu, and macOS. It caches pip, runs ruff, black --check, pre-commit (all files), mypy, and pytest.
+- The GitHub Actions workflow runs on Windows, Ubuntu, and macOS. It caches pip, runs ruff, black --check, pre-commit (official action), mypy, and pytest.
+
+- pre-commit.ci is configured (via .pre-commit-ci.yaml) to auto-fix PRs and perform weekly autoupdates.
+
+Dev Container (optional)
+- A VS Code devcontainer is provided. To use it, open this folder in VS Code and "Reopen in Container" (requires Docker + Dev Containers extension). The container uses Python 3.11 and installs project and dev dependencies on create.
 
 Environment and secrets
 - The application reads configuration from environment variables; see README.md for the full list (GOOGLE_APPLICATION_CREDENTIALS, GCP_PROJECT, DB_*, SH_*, MQTT_*).

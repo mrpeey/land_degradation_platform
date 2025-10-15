@@ -1,0 +1,19 @@
+{
+  "name": "Terra Genesis Platform Dev",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "features": {},
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "editor.formatOnSave": true
+      },
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance"
+      ]
+    }
+  },
+  "postCreateCommand": "python -m pip install -r requirements.txt && python -m pip install ruff black mypy pre-commit pytest Flask python-dotenv numpy google-cloud-storage",
+  "remoteUser": "vscode"
+}
