@@ -134,6 +134,23 @@ just pre-commit-run
 just typecheck
 ```
 
+Makefile (optional)
+- For environments with make available:
+```bash path=null start=null
+make setup
+make api
+make train
+make fetch-model
+make test
+make lint
+make format
+make validate-env
+make typecheck
+```
+
+CI notes
+- The GitHub Actions workflow runs on Windows, Ubuntu, and macOS. It caches pip, runs ruff, black --check, pre-commit (all files), mypy, and pytest.
+
 Environment and secrets
 - The application reads configuration from environment variables; see README.md for the full list (GOOGLE_APPLICATION_CREDENTIALS, GCP_PROJECT, DB_*, SH_*, MQTT_*).
 - api.py calls load_dotenv(), so creating a .env file in the repo root is supported. Do not print or commit secret values.
