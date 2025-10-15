@@ -182,8 +182,14 @@ Dev Container (optional)
 - A VS Code devcontainer is provided. To use it, open this folder in VS Code and "Reopen in Container" (requires Docker + Dev Containers extension). The container uses Python 3.11 and installs project and dev dependencies on create.
 
 Environment and secrets
-- The application reads configuration from environment variables; see README.md for the full list (GOOGLE_APPLICATION_CREDENTIALS, GCP_PROJECT, DB_*, SH_*, MQTT_*).
+- The application reads configuration from environment variables; see README.md for the full list (GOOGLE_APPLICATIONS_CREDENTIALS, GCP_PROJECT, DB_*, SH_*, MQTT_*).
 - api.py calls load_dotenv(), so creating a .env file in the repo root is supported. Do not print or commit secret values.
+
+Logging and model versioning
+- LOG_LEVEL controls API logging level (default INFO).
+- MODEL_VERSION can set default GCS blob paths when MODEL_GCS_BLOB or MODEL_FALLBACK_GCS_BLOB are not explicitly set:
+  - models/{MODEL_VERSION}/model.keras
+  - models/{MODEL_VERSION}/model_fallback_weights.npz
 
 High-level architecture
 - API layer (src/terra_genesis/api.py)

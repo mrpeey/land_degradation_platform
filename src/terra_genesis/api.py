@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import os
 from typing import Any, Dict, Optional
 
@@ -23,6 +24,11 @@ except Exception:  # pragma: no cover
 # Load local .env if present (optional)
 load_dotenv(override=False)
 
+# Basic logging configuration
+_LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+logging.basicConfig(level=getattr(logging, _LOG_LEVEL, logging.INFO))
+logger = logging.getLogger("terra_genesis.api")
+
 app = Flask(__name__)
 
 # Load a saved model if available; otherwise fall back to training a dummy model
@@ -36,6 +42,14 @@ _FALLBACK_GCS_BLOB: Optional[str] = os.getenv("MODEL_FALLBACK_GCS_BLOB")
 
 _EXPECTED_MODEL_SHA256: Optional[str] = os.getenv("MODEL_SHA256")
 _EXPECTED_FALLBACK_SHA256: Optional[str] = os.getenv("MODEL_FALLBACK_SHA256")
+
+# Optional versioning for default blob paths
+_MODEL_VERSION: Optional[str] = os.getenv("MODEL_VERSION")
+if _MODEL_VERSION:
+    if not _GCS_BLOB:
+        _GCS_BLOB = f"models/{_MODEL_VERSION}/model.keras"
+    if not _FALLBACK_GCS_BLOB:
+        _FALLBACK_GCS_BLOB = f"models/{_MODEL_VERSION}/model_fallback_weights.npz"
 
 # If configured, download from GCS to local cache path when file is missing
 if _GCS_BUCKET and _GCS_BLOB and not os.path.exists(_MODEL_PATH) and download_from_gcs is not None:
@@ -86,25 +100,36 @@ if model_ok and keras_load_model is not None:
     try:
         MODEL = keras_load_model(_MODEL_PATH)
         MODEL_SOURCE = "keras"
+        logger.info("Loaded Keras model from %s", _MODEL_PATH)
     except Exception:
         if fallback_ok:
             MODEL = load_simple_model_from_weights(_FALLBACK_WEIGHTS_PATH)
             MODEL_SOURCE = "simple_weights"
+            logger.info("Loaded SimpleModel weights from %s", _FALLBACK_WEIGHTS_PATH)
         else:
             MODEL = train_dummy_model()
             MODEL_SOURCE = "dummy_trained"
+            logger.warning("Falling back to training dummy model in-memory")
 else:
     if fallback_ok:
         MODEL = load_simple_model_from_weights(_FALLBACK_WEIGHTS_PATH)
         MODEL_SOURCE = "simple_weights"
+        logger.info("Loaded SimpleModel weights from %s", _FALLBACK_WEIGHTS_PATH)
     else:
         MODEL = train_dummy_model()
         MODEL_SOURCE = "dummy_trained"
+        logger.warning("Falling back to training dummy model in-memory")
 
 
 @app.route("/health", methods=["GET"])
 def health() -> ResponseReturnValue:
-    return jsonify({"status": "ok", "model_source": MODEL_SOURCE})
+    return jsonify(
+        {
+            "status": "ok",
+            "model_source": MODEL_SOURCE,
+            "version": _MODEL_VERSION,
+        }
+    )
 
 
 @app.route("/api/soil-health", methods=["POST"])
