@@ -146,6 +146,21 @@ make lint
 make format
 make validate-env
 make typecheck
+# Docker
+make docker-build
+make docker-run
+```
+
+Docker (local)
+- Build and run the API container (bash or PowerShell):
+```bash path=null start=null
+# Using just
+just docker-build
+just docker-run
+
+# Or using Docker directly
+docker build -t terra-genesis-api:local .
+docker run --rm -p 5000:5000 --env-file .env terra-genesis-api:local
 ```
 
 CI notes

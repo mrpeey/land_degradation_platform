@@ -87,6 +87,23 @@ def train_dummy_model() -> Any:
     return model
 
 
+def load_simple_model_from_weights(path: str, input_dim: int = DEFAULT_INPUT_DIM) -> SimpleModel:
+    """Load a SimpleModel from a saved weights .npz file.
+
+    The file is expected to contain an array under key "weights" with shape
+    (input_dim + 1, 1) representing the linear weights including bias.
+    """
+    data = np.load(path)
+    weights = data.get("weights")
+    sm = SimpleModel(input_dim=input_dim)
+    if weights is None:
+        # initialize zero weights if file format is unexpected
+        sm.weights_ = np.zeros((input_dim + 1, 1), dtype=np.float32)
+    else:
+        sm.weights_ = np.asarray(weights, dtype=np.float32)
+    return sm
+
+
 def predict_soil_health(model: Any, features: List[float]) -> float:
     arr = np.array([features], dtype=np.float32)
     pred = model.predict(arr, verbose=0)

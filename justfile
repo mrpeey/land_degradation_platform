@@ -33,6 +33,18 @@ format:
     # Apply formatting
     black .
 
+# Docker tasks
+# Build image: just docker-build (or: just docker-build tag=my-tag)
+# Run container: just docker-run
+
+set tag := "terra-genesis-api:local"
+
+docker-build:
+    docker build -t {{tag}} .
+
+docker-run:
+    docker run --rm -p 5000:5000 --env-file .env {{tag}}
+
 validate-env:
     # Validate required environment variables
     python scripts/validate_env.py

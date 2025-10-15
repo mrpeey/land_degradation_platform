@@ -27,6 +27,15 @@ lint:
 format:
 	black .
 
+# Docker tasks
+TAG ?= terra-genesis-api:local
+
+docker-build:
+	docker build -t $(TAG) .
+
+docker-run:
+	docker run --rm -p 5000:5000 --env-file .env $(TAG)
+
 validate-env:
 	python scripts/validate_env.py
 

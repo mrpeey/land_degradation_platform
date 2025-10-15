@@ -11,7 +11,7 @@ try:  # pragma: no cover
 except Exception:  # pragma: no cover
     keras_load_model = None  # type: ignore
 
-from .model import predict_soil_health, train_dummy_model
+from .model import load_simple_model_from_weights, predict_soil_health, train_dummy_model
 
 # Optional import: GCS helper may be unavailable in minimal envs
 try:  # pragma: no cover
@@ -28,13 +28,29 @@ app = Flask(__name__)
 _MODEL_PATH: str = os.getenv("MODEL_PATH", os.path.join("models", "model.keras"))
 _GCS_BUCKET: Optional[str] = os.getenv("MODEL_GCS_BUCKET")
 _GCS_BLOB: Optional[str] = os.getenv("MODEL_GCS_BLOB")
+_FALLBACK_WEIGHTS_PATH: str = os.getenv(
+    "FALLBACK_WEIGHTS_PATH", os.path.join("models", "model_fallback_weights.npz")
+)
+_FALLBACK_GCS_BLOB: Optional[str] = os.getenv("MODEL_FALLBACK_GCS_BLOB")
 
 # If configured, download from GCS to local cache path when file is missing
 if _GCS_BUCKET and _GCS_BLOB and not os.path.exists(_MODEL_PATH) and download_from_gcs is not None:
     try:
         download_from_gcs(_GCS_BUCKET, _GCS_BLOB, _MODEL_PATH)
-    except Exception as _e:
+    except Exception:
         # Proceed without failing hard; we'll fall back to training
+        pass
+
+# Optionally download fallback weights from GCS
+if (
+    _GCS_BUCKET
+    and _FALLBACK_GCS_BLOB
+    and not os.path.exists(_FALLBACK_WEIGHTS_PATH)
+    and download_from_gcs is not None
+):
+    try:
+        download_from_gcs(_GCS_BUCKET, _FALLBACK_GCS_BLOB, _FALLBACK_WEIGHTS_PATH)
+    except Exception:
         pass
 
 MODEL: Any
@@ -42,9 +58,17 @@ if os.path.exists(_MODEL_PATH) and keras_load_model is not None:
     try:
         MODEL = keras_load_model(_MODEL_PATH)
     except Exception:
-        MODEL = train_dummy_model()
+        # Fall back to SimpleModel weights if available
+        if os.path.exists(_FALLBACK_WEIGHTS_PATH):
+            MODEL = load_simple_model_from_weights(_FALLBACK_WEIGHTS_PATH)
+        else:
+            MODEL = train_dummy_model()
 else:
-    MODEL = train_dummy_model()
+    # If no Keras model is available, try fallback weights, then train
+    if os.path.exists(_FALLBACK_WEIGHTS_PATH):
+        MODEL = load_simple_model_from_weights(_FALLBACK_WEIGHTS_PATH)
+    else:
+        MODEL = train_dummy_model()
 
 
 @app.route("/api/soil-health", methods=["POST"])
